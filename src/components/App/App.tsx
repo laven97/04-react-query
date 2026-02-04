@@ -70,7 +70,7 @@ export default function App() {
           previousLabel="←"
         />
       )}
-      <Toaster position="top-right" />
+      <Toaster position="top-center" />
       {data && <MovieGrid movies={movieList} onSelect={handleMovieSelect} />}
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
