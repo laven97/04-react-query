@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Movie } from "../../types/movie";
 import css from "./App.module.css";
-import toast from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import fetchMovies from "../../services/movieService";
 import SearchBar from "../SearchBar/SearchBar";
 import MovieModal from "../MovieModal/MovieModal";
@@ -16,7 +16,7 @@ export default function App() {
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
-  const [isModalOPen, setIsModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const isModalClose = () => {
     setIsModalOpen(false);
@@ -33,12 +33,14 @@ export default function App() {
     setPage(1);
   };
 
-  const { data, isLoading, error } = useQuery<MovieSearchResponse>({
-    queryKey: ["movies", query, page],
-    queryFn: () => fetchMovies(query, page),
-    enabled: Boolean(query),
-    placeholderData: keepPreviousData,
-  });
+  const { data, isLoading, isError, isSuccess } = useQuery<MovieSearchResponse>(
+    {
+      queryKey: ["movies", query, page],
+      queryFn: () => fetchMovies(query, page),
+      enabled: Boolean(query),
+      placeholderData: keepPreviousData,
+    }
+  );
 
   const movieList = data?.results ?? [];
   const totalPages = data?.total_pages ?? 0;
@@ -47,15 +49,15 @@ export default function App() {
     if (query && data && movieList.length === 0 && !isLoading) {
       toast.error("No movies found for your request.");
     }
-  });
+  }, [data, query, isLoading]);
 
   return (
     <div className={css.app}>
-      {selectedMovie && isModalOPen && (
+      {selectedMovie && isModalOpen && (
         <MovieModal movie={selectedMovie} onClose={isModalClose} />
       )}
       <SearchBar onSubmit={handleSearch} />
-      {totalPages > 1 && (
+      {isSuccess && totalPages > 1 && (
         <ReactPaginate
           pageCount={totalPages}
           pageRangeDisplayed={5}
@@ -68,9 +70,10 @@ export default function App() {
           previousLabel="←"
         />
       )}
+      <Toaster position="top-right" />
       {data && <MovieGrid movies={movieList} onSelect={handleMovieSelect} />}
       {isLoading && <Loader />}
-      {error && <ErrorMessage />}
+      {isError && <ErrorMessage />}
     </div>
   );
 }
