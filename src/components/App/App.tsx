@@ -55,17 +55,19 @@ export default function App() {
         <MovieModal movie={selectedMovie} onClose={isModalClose} />
       )}
       <SearchBar onSubmit={handleSearch} />
-      <ReactPaginate
-        pageCount={totalPages}
-        pageRangeDisplayed={5}
-        marginPagesDisplayed={1}
-        onPageChange={({ selected }) => setPage(selected + 1)}
-        forcePage={page - 1}
-        containerClassName={css.pagination}
-        activeClassName={css.active}
-        nextLabel="→"
-        previousLabel="←"
-      />
+      {totalPages > 1 && (
+        <ReactPaginate
+          pageCount={totalPages}
+          pageRangeDisplayed={5}
+          marginPagesDisplayed={1}
+          onPageChange={({ selected }) => setPage(selected + 1)}
+          forcePage={page - 1}
+          containerClassName={css.pagination}
+          activeClassName={css.active}
+          nextLabel="→"
+          previousLabel="←"
+        />
+      )}
       {data && <MovieGrid movies={movieList} onSelect={handleMovieSelect} />}
       {isLoading && <Loader />}
       {error && <ErrorMessage />}
